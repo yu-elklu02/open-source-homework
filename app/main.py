@@ -13,7 +13,7 @@ from typing import Any
 import yaml
 from fastapi import Depends, FastAPI, Header, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel, Field
 
 
@@ -131,10 +131,11 @@ app = FastAPI(title="会员权益与门店服务智能体 MVP", version="0.1.0")
 
 
 @app.exception_handler(RequestValidationError)
-async def validation_error_handler(request: Request, exc: RequestValidationError) -> ApiResponse:
+async def validation_error_handler(request: Request, exc: RequestValidationError) -> JSONResponse:
     """把请求校验失败转换为统一错误结构，避免默认 FastAPI 响应破坏接口约定。"""
 
-    return fail("VALIDATION_ERROR", "请求参数不符合接口要求")
+    # 异常处理器必须返回 ASGI Response；直接返回 Pydantic 模型会导致 500。
+    return JSONResponse(status_code=422, content=fail("VALIDATION_ERROR", "请求参数不符合接口要求").model_dump())
 
 
 @app.get("/", include_in_schema=False, response_class=HTMLResponse)

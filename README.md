@@ -15,6 +15,9 @@ FDE 业务挖掘与现场调研提交材料。
 - `docs/discovery-report.md`：软件导出的完整访谈与需求发现报告
 - `docs/会员权益与门店服务-现状流程图.md`：当前人工流程图、角色与系统说明
 - `docs/原有资料/`：网站导出的四份可核对资料
+- `tests/test_agent.py`：API 权限、安全边界和模型故障回归测试
+- `docs/测试工具使用报告.md`：测试工具、覆盖范围和运行方法
+- `docs/evidence/`：开源贡献佐证材料及其范围说明
 
 ## 关键约束
 
@@ -34,8 +37,11 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ollama serve
-uvicorn app.main:app --host 0.0.0.0 --port 8000
+ollama pull qwen2:1.5b
+uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
+
+在浏览器打开 `http://127.0.0.1:8000/`，输入本地演示 token 即可使用页面。默认仅本机可访问；若要让同学通过链接访问，需要在已授权的网络中另行配置安全隧道或反向代理，不能把开发 token 直接暴露到公网。
 
 健康检查：
 
@@ -53,6 +59,13 @@ Invoke-RestMethod http://127.0.0.1:8000/api/v1/rights/check -Method Post -Header
 自测：
 
 ```powershell
+python -m pip install -r requirements-dev.txt
+python -m unittest discover -s tests -p "test_*.py" -v
+```
+
+需要验证运行中的 Ollama 与 HTTP 服务时，再启动服务并执行：
+
+```powershell
 python tests/verify_mvp.py
 ```
 
@@ -66,3 +79,10 @@ docker run --rm -p 8000:8000 -v ${PWD}/config.yaml:/app/config.yaml retail-membe
 容器需要能够访问 Ollama；如果 Ollama 在宿主机运行，按部署环境把 `config.yaml` 中的 `ollama.base_url` 改为容器可访问的宿主机地址。`config.yaml` 中的开发 token 只用于本地演示，上线前必须替换为环境注入的密钥并启用 HTTPS。
 
 上线时至少设置 `ADMIN_TOKEN`、`OPERATOR_TOKEN` 和 `CASHIER_TOKEN` 三个环境变量；代码会优先使用环境变量，不把生产密钥写入仓库。
+
+## 已知边界
+
+- 当前规则来自训练用合成资料，不能用于真实交易或真实会员承诺。
+- 检索采用简单关键词匹配，不是完整向量 RAG；规则时效与门店范围仍需接入权威业务数据核验。
+- 模型生成内容只用于解释，退款、积分、改价、发券等操作不由智能体执行。
+- 测试结果与已归档贡献截图的用途和限制见 `docs/测试工具使用报告.md`、`docs/evidence/PR与Issue证据说明.md`。
