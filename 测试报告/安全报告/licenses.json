@@ -1,0 +1,20 @@
+{
+  "annotated-types": "MIT",
+  "anyio": "MIT",
+  "click": "BSD-3-Clause",
+  "colorama": "BSD License",
+  "fastapi": "MIT",
+  "h11": "MIT License",
+  "httptools": "MIT",
+  "idna": "BSD-3-Clause",
+  "pydantic": "MIT",
+  "pydantic_core": "MIT",
+  "python-dotenv": "BSD-3-Clause",
+  "PyYAML": "MIT License",
+  "starlette": "BSD-3-Clause",
+  "typing-inspection": "MIT",
+  "typing_extensions": "PSF-2.0",
+  "uvicorn": "BSD License",
+  "watchfiles": "MIT License",
+  "websockets": "BSD-3-Clause"
+}
