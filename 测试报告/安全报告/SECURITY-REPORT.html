@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>会员权益核验助手 — SBOM 依赖安全清单</title>
+<style>
+  :root{
+    --bg:#f6f8fa; --card:#ffffff; --ink:#1f2328; --muted:#656d76;
+    --line:#d8dee4; --accent:#0969da; --ok:#1a7f37; --okbg:#dafbe1;
+    --warn:#9a6700; --warnbg:#fff8c5; --crit:#cf222e; --critbg:#ffebe9;
+    --head:#f0f3f6;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  .wrap{max-width:1080px;margin:0 auto;padding:32px 20px 64px}
+  h1{font-size:24px;margin:0 0 4px}
+  h2{font-size:18px;margin:34px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  .sub{color:var(--muted);margin:0 0 24px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:16px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+  .stat .n{font-size:26px;font-weight:700;line-height:1.2}
+  .stat .l{color:var(--muted);font-size:12px;margin-top:2px}
+  table{width:100%;border-collapse:collapse;background:var(--card);font-size:13px}
+  th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:var(--head);font-weight:600;color:var(--muted);white-space:nowrap}
+  tr:last-child td{border-bottom:none}
+  code{background:var(--head);padding:1px 6px;border-radius:5px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px}
+  .tag{display:inline-block;padding:1px 8px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap}
+  .t-dir{background:#ddf4ff;color:#0550ae}
+  .t-ind{background:var(--head);color:var(--muted)}
+  .t-ok{background:var(--okbg);color:var(--ok)}
+  .t-warn{background:var(--warnbg);color:var(--warn)}
+  .t-crit{background:var(--critbg);color:var(--crit)}
+  .note{border-left:3px solid var(--accent);background:#ddf4ff33;padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0}
+  .note.ok{border-color:var(--ok);background:var(--okbg)}
+  .note.warn{border-color:var(--warn);background:var(--warnbg)}
+  ul{margin:8px 0 0;padding-left:20px}
+  li{margin:4px 0}
+  .cve{font-family:ui-monospace,Consolas,monospace;font-size:12px}
+  .small{font-size:12px;color:var(--muted)}
+  .foot{color:var(--muted);font-size:12px;margin-top:34px;border-top:1px solid var(--line);padding-top:14px}
+  .pill{display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px 10px;margin:2px 4px 2px 0;font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>会员权益核验助手 · SBOM 依赖安全清单</h1>
+  <p class="sub">仓库 yu-elklu02/open-source-homework　|　生成时间 2026-12-17　|　CycloneDX 1.6 · JSON</p>
+
+  <div class="grid">
+    <div class="stat"><div class="n">18</div><div class="l">依赖组件总数（含传递依赖）</div></div>
+    <div class="stat"><div class="n">3</div><div class="l">直接依赖（requirements.txt）</div></div>
+    <div class="stat"><div class="n" style="color:var(--crit)">7</div><div class="l">已知漏洞（去重后 CVE）</div></div>
+    <div class="stat"><div class="n" style="color:var(--warn)">1</div><div class="l">受影响组件（starlette）</div></div>
+  </div>
+
+  <div class="note">
+    <strong>结论速览：</strong>18 个组件中仅 <code>starlette 0.41.3</code> 命中 7 个已知 CVE（多为拒绝服务与请求 URL 污染类）。当前项目代码未使用相关攻击面（无 multipart 上传、无 FileResponse/StaticFiles、无 HTTPEndpoint），实际可利用性低；但依赖库客观存在已知漏洞，SBOM/合规扫描会标红。<strong>已验证：升级到 fastapi 0.168.1（连带 starlette 1.10.0）后漏洞清零。</strong>是否升级由你决定，本清单未改动线上或 requirements.txt。
+  </div>
+
+  <h2>1. 依赖物料清单（SBOM）</h2>
+  <p class="small">完整依赖树由隔离 venv 解析 <code>requirements.txt</code> 后生成；"直接"表示在 requirements.txt 中显式声明，其余为传递依赖。</p>
+  <table>
+    <thead><tr><th>组件</th><th>版本</th><th>类型</th><th>许可证</th><th>PURL</th></tr></thead>
+    <tbody>
+      <tr><td>fastapi</td><td>0.115.6</td><td><span class="tag t-dir">直接</span></td><td>MIT</td><td class="small">pkg:pypi/fastapi@0.115.6</td></tr>
+      <tr><td>uvicorn</td><td>0.34.0</td><td><span class="tag t-dir">直接</span></td><td>BSD-3-Clause</td><td class="small">pkg:pypi/uvicorn@0.34.0</td></tr>
+      <tr><td>PyYAML</td><td>6.0.2</td><td><span class="tag t-dir">直接</span></td><td>MIT</td><td class="small">pkg:pypi/pyyaml@6.0.2</td></tr>
+      <tr><td>starlette</td><td>0.41.3</td><td><span class="tag t-ind">传递</span></td><td>BSD-3-Clause</td><td class="small">pkg:pypi/starlette@0.41.3</td></tr>
+      <tr><td>pydantic</td><td>2.14.4</td><td><span class="tag t-ind">传递</span></td><td>MIT</td><td class="small">pkg:pypi/pydantic@2.14.4</td></tr>
+      <tr><td>pydantic_core</td><td>2.50.5</td><td><span class="tag t-ind">传递</span></td><td>MIT</td><td class="small">pkg:pypi/pydantic-core@2.50.5</td></tr>
+      <tr><td>anyio</td><td>4.16.0</td><td><span class="tag t-ind">传递</span></td><td>MIT</td><td class="small">pkg:pypi/anyio@4.16.0</td></tr>
+      <tr><td>annotated-types</td><td>0.8.0</td><td><span class="tag t-ind">传递</span></td><td>MIT</td><td class="small">pkg:pypi/annotated-types@0.8.0</td></tr>
+      <tr><td>click</td><td>8.5.1</td><td><span class="tag t-ind">传递</span></td><td>BSD-3-Clause</td><td class="small">pkg:pypi/click@8.5.1</td></tr>
+      <tr><td>colorama</td><td>0.4.6</td><td><span class="tag t-ind">传递</span></td><td>BSD-3-Clause</td><td class="small">pkg:pypi/colorama@0.4.6</td></tr>
+      <tr><td>h11</td><td>0.16.0</td><td><span class="tag t-ind">传递</span></td><td>MIT</td><td class="small">pkg:pypi/h11@0.16.0</td></tr>
+      <tr><td>httptools</td><td>0.9.0</td><td><span class="tag t-ind">传递</span></td><td>MIT</td><td class="small">pkg:pypi/httptools@0.9.0</td></tr>
+      <tr><td>idna</td><td>3.22</td><td><span class="tag t-ind">传递</span></td><td>BSD-3-Clause</td><td class="small">pkg:pypi/idna@3.22</td></tr>
+      <tr><td>python-dotenv</td><td>1.2.4</td><td><span class="tag t-ind">传递</span></td><td>BSD-3-Clause</td><td class="small">pkg:pypi/python-dotenv@1.2.4</td></tr>
+      <tr><td>typing-inspection</td><td>0.4.5</td><td><span class="tag t-ind">传递</span></td><td>MIT</td><td class="small">pkg:pypi/typing-inspection@0.4.5</td></tr>
+      <tr><td>typing_extensions</td><td>4.16.0</td><td><span class="tag t-ind">传递</span></td><td>PSF-2.0</td><td class="small">pkg:pypi/typing-extensions@4.16.0</td></tr>
+      <tr><td>watchfiles</td><td>1.3.0</td><td><span class="tag t-ind">传递</span></td><td>MIT</td><td class="small">pkg:pypi/watchfiles@1.3.0</td></tr>
+      <tr><td>websockets</td><td>17.4</td><td><span class="tag t-ind">传递</span></td><td>BSD-3-Clause</td><td class="small">pkg:pypi/websockets@17.4</td></tr>
+    </tbody>
+  </table>
+  <p class="small" style="margin-top:8px">许可证全部为宽松型开源许可（MIT / BSD / PSF），无 GPL/AGPL 等强著佐权许可，商用与再分发无传染性风险。</p>
+
+  <h2>2. 已知漏洞清单（pip-audit × OSV）</h2>
+  <p class="small">数据源 OSV；原始 14 条记录按 CVE 去重后为 7 个独立漏洞，全部位于 <code>starlette 0.41.3</code>（fastapi 0.115.6 的传递依赖）。</p>
+  <table>
+    <thead><tr><th>CVE / 编号</th><th>简述</th><th>修复版本</th><th>本项目相关性</th></tr></thead>
+    <tbody>
+      <tr><td class="cve">CVE-2025-54121<br><span class="small">PYSEC-2026-1941</span></td><td>multipart 表单解析大文件导致拒绝服务</td><td>starlette ≥ 0.47.2</td><td><span class="tag t-ok">不适用</span> 无文件上传/表单接口</td></tr>
+      <tr><td class="cve">CVE-2025-62727<br><span class="small">PYSEC-2026-1942</span></td><td>FileResponse 合并 Range 头导致 O(n²) DoS</td><td>starlette ≥ 0.49.1</td><td><span class="tag t-ok">不适用</span> 未用 FileResponse</td></tr>
+      <tr><td class="cve">CVE-2026-54283<br><span class="small">PYSEC-2026-249</span></td><td>urlencoded 表单的 form() 限制被忽略致 DoS</td><td>starlette ≥ 1.3.1</td><td><span class="tag t-ok">不适用</span> 无表单解析</td></tr>
+      <tr><td class="cve">CVE-2026-48710<br><span class="small">PYSEC-2026-161</span></td><td>缺少 Host 头校验，污染 request.url.path，绕过路径安全检查</td><td>starlette ≥ 1.0.1</td><td><span class="tag t-warn">影响有限</span> 无基于 url.path 的安全判断</td></tr>
+      <tr><td class="cve">CVE-2026-54282<br><span class="small">PYSEC-2026-248</span></td><td>未校验请求路径拼入 authority，污染 request.url.hostname</td><td>starlette ≥ 1.3.0</td><td><span class="tag t-warn">影响有限</span> 未使用 url.hostname 做鉴权</td></tr>
+      <tr><td class="cve">CVE-2026-48818<br><span class="small">PYSEC-2026-2281</span></td><td>Windows 下 StaticFiles UNC 路径导致 SSRF / NTLM 凭据窃取</td><td>starlette ≥ 1.1.0</td><td><span class="tag t-ok">不适用</span> 未用 StaticFiles</td></tr>
+      <tr><td class="cve">CVE-2026-48817<br><span class="small">PYSEC-2026-2280</span></td><td>HTTPEndpoint 通过 getattr 分发任意 HTTP 方法</td><td>starlette ≥ 1.1.0</td><td><span class="tag t-ok">不适用</span> 使用函数式路由，无 HTTPEndpoint</td></tr>
+    </tbody>
+  </table>
+
+  <h2>3. 修复建议</h2>
+  <div class="note ok">
+    <strong>已验证的修复路径：</strong>将 <code>fastapi==0.115.6</code> 升级到 <code>fastapi==0.168.1</code>（连带 <code>starlette 1.10.0</code>、pydantic 不变）。在隔离环境重新运行 pip-audit（OSV）：<strong>No known vulnerabilities found — 全部清零。</strong>
+  </div>
+  <ul>
+    <li>由于 starlette 是 fastapi 的传递依赖，<strong>不要单独 pin starlette</strong>，应升级 fastapi 让依赖一起更新。</li>
+    <li>本次为 <code>0.115 → 0.168</code> 跨多版本升级，属破坏性风险变更：升级前请在本地跑一遍回归测试（<code>python -m unittest discover -s tests</code>）与三类核验场景，确认兼容后再替换 requirements.txt 并重新部署。</li>
+    <li>若短期不升级：当前代码未使用涉险 API，可接受风险运行；但需在说明中标注"依赖含已知 CVE"，因为外部 SBOM 扫描仍会标红。</li>
+  </ul>
+
+  <h2>4. 交付文件</h2>
+  <div>
+    <span class="pill">security/sbom-full.json — 完整 18 组件 SBOM（CycloneDX 1.6）</span>
+    <span class="pill">security/sbom.json — requirements 直接依赖 SBOM（3 组件）</span>
+    <span class="pill">security/audit.json — OSV 漏洞扫描原始结果</span>
+    <span class="pill">security/licenses.json — 组件许可证明细</span>
+    <span class="pill">security/SECURITY-REPORT.html — 本清单</span>
+  </div>
+
+  <div class="foot">
+    生成工具链：cyclonedx-py 9.0.2 · cyclonedx-python-lib 11.14.0 · pip-audit 2.10.1（OSV 数据源）。<br>
+    漏洞库随时间更新，本清单反映生成时点的已知信息；建议接入 CI 定期重跑 <code>pip-audit</code> 与 SBOM 生成。本报告为演示项目安全自查，不构成正式安全认证。
+  </div>
+
+</div>
+</body>
+</html>
