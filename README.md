@@ -15,7 +15,7 @@ FDE 业务挖掘与现场调研提交材料。
 - `docs/discovery-report.md`：软件导出的完整访谈与需求发现报告
 - `docs/会员权益与门店服务-现状流程图.md`：当前人工流程图、角色与系统说明
 - `docs/原有资料/`：网站导出的四份可核对资料
-- `tests/test_agent.py`：API 权限、安全边界和模型故障回归测试
+- `tests/test_agent.py`：角色注册、权限边界与转人工判定回归测试
 - `docs/测试工具使用报告.md`：测试工具、覆盖范围和运行方法
 - `docs/evidence/`：开源贡献佐证材料及其范围说明
 
@@ -32,16 +32,13 @@ FDE 业务挖掘与现场调研提交材料。
 ## MVP 运行
 
 ```powershell
-cd .\outputs\retail-membership-fde
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-ollama serve
-ollama pull qwen2:1.5b
-uvicorn app.main:app --host 127.0.0.1 --port 8000
+uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
 
-在浏览器打开 `http://127.0.0.1:8000/`，输入本地演示 token 即可使用页面。默认仅本机可访问；若要让同学通过链接访问，需要在已授权的网络中另行配置安全隧道或反向代理，不能把开发 token 直接暴露到公网。
+在浏览器打开 `http://127.0.0.1:8000/`。页面提供登录框：可注册「只读读者」或「运营」账号，也可选择游客只读体验。模型解释由浏览器调用 WorkBuddy 免密钥云服务完成，后端不再调用本机 Ollama；`config.yaml` 中的 `ollama.model` 仅保留为展示用模型标签。
 
 健康检查：
 
@@ -49,11 +46,11 @@ uvicorn app.main:app --host 127.0.0.1 --port 8000
 Invoke-RestMethod http://127.0.0.1:8000/health
 ```
 
-规则核验：
+规则核验（公开只读演示无需开发 token）：
 
 ```powershell
 $body = @{ coupon_code = 'S8-20'; question = '这张优惠券适用条件是什么？' } | ConvertTo-Json
-Invoke-RestMethod http://127.0.0.1:8000/api/v1/rights/check -Method Post -Headers @{Authorization='Bearer cashier-dev-token'} -ContentType 'application/json' -Body $body
+Invoke-RestMethod http://127.0.0.1:8000/api/v1/rights/check -Method Post -ContentType 'application/json' -Body $body
 ```
 
 自测：
@@ -63,7 +60,7 @@ python -m pip install -r requirements-dev.txt
 python -m unittest discover -s tests -p "test_*.py" -v
 ```
 
-需要验证运行中的 Ollama 与 HTTP 服务时，再启动服务并执行：
+需要验证运行中的 HTTP 服务时，再启动服务并执行：
 
 ```powershell
 python tests/verify_mvp.py
@@ -76,9 +73,16 @@ docker build -t retail-membership-agent .
 docker run --rm -p 8000:8000 -v ${PWD}/config.yaml:/app/config.yaml retail-membership-agent
 ```
 
-容器需要能够访问 Ollama；如果 Ollama 在宿主机运行，按部署环境把 `config.yaml` 中的 `ollama.base_url` 改为容器可访问的宿主机地址。`config.yaml` 中的开发 token 只用于本地演示，上线前必须替换为环境注入的密钥并启用 HTTPS。
+公开演示链接：https://membership-rights-demo.app.workbuddy.host/?sharecode=N72S67SCCA
 
-上线时至少设置 `ADMIN_TOKEN`、`OPERATOR_TOKEN` 和 `CASHIER_TOKEN` 三个环境变量；代码会优先使用环境变量，不把生产密钥写入仓库。
+## 角色与权限
+
+- 游客：只读查询。
+- 只读读者（自助注册）：权益核验、知识库、知识图谱、Harness 评测台。
+- 运营（自助注册）：在只读读者基础上可增删改知识库；不能恢复种子、创建人工接手或查看审计。
+- 管理员：仅使用固定演示账号，不开放自助注册。
+
+账号仅保存在运行环境的 SQLite 中，口令以加盐 PBKDF2 哈希存储；会话签名密钥在进程启动时生成，不写入仓库。仓库不包含任何开发 token 或明文口令。
 
 ## 已知边界
 

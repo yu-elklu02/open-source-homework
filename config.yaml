@@ -3,15 +3,20 @@ app:
   host: 0.0.0.0
   port: 8000
   audit_file: data/audit.jsonl
+  public_demo: true
 ollama:
   base_url: http://127.0.0.1:11434
   model: qwen2:1.5b
 security:
   tokens:
-    admin: admin-dev-token
-    operator: operator-dev-token
-    cashier: cashier-dev-token
+    admin: ""
+    operator: ""
+    cashier: ""
   roles:
     admin: [admin, operator, cashier]
     operator: [operator, cashier]
     cashier: [cashier]
+cloud:
+  endpoint: https://membership-rights-demo.app.workbuddy.host
+  oauthRelayBaseUrl: https://www.workbuddy.cn/v2/as/genie-baas/oauth
+  publishableKey: wbpk_mhp5Igpdmx01kZMHXIgeAC_sM1Ioa67mRJQJ0aQT83R4FAj2fmRqUvA
